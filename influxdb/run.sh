@@ -13,7 +13,8 @@ sleep 5
 
 USER_EXISTS=`influx -host=localhost -port=${INFLUXDB_PORT} -execute="SHOW USERS" | awk '{print $1}' | grep "${INFLUXDB_ADMIN_USER}" | wc -l`
 
-if [ -n ${USER_EXISTS} ]
+# Only bootstrap the admin user/database when the user does not already exist.
+if [ "${USER_EXISTS}" -eq 0 ]
 then
   influx -host=localhost -port=${INFLUXDB_PORT} -execute="CREATE USER ${INFLUXDB_ADMIN_USER} WITH PASSWORD '${INFLUXDB_ADMIN_PASSWORD}' WITH ALL PRIVILEGES"
   influx -host=localhost -port=${INFLUXDB_PORT} -username=${INFLUXDB_ADMIN_USER} -password="${INFLUXDB_ADMIN_PASSWORD}" -execute="create database ${INFLUXDB_DATABASE}"
